@@ -18,6 +18,8 @@ from common import read_json
 
 COLS = {"train box loss": "train/box_loss", "val box loss": "val/box_loss",
         "val mAP50-95": "metrics/mAP50-95(B)", "learning rate (lr/pg0)": "lr/pg0"}
+SEG_COLS = {"train seg loss": "train/seg_loss", "val seg loss": "val/seg_loss",
+            "val Mask mAP50-95": "metrics/mAP50-95(M)", "learning rate (lr/pg0)": "lr/pg0"}
 PALETTE = ["#2b6cb0", "#c05621", "#2f855a", "#6b46c1", "#b83280", "#718096", "#d69e2e"]
 
 
@@ -35,7 +37,10 @@ def read_csv(run: Path) -> dict[str, list[float]]:
 
 
 def diagnose(r: dict[str, list[float]]) -> str:
-    tl, vl, m = r.get("train/box_loss"), r.get("val/box_loss"), r.get("metrics/mAP50-95(B)")
+    is_seg = "metrics/mAP50-95(M)" in r
+    tl = r.get("train/seg_loss" if is_seg else "train/box_loss")
+    vl = r.get("val/seg_loss" if is_seg else "val/box_loss")
+    m = r.get("metrics/mAP50-95(M)" if is_seg else "metrics/mAP50-95(B)")
     if not (tl and vl and m) or len(m) < 4:
         return "too few epochs to say"
     n = len(m)
@@ -71,17 +76,20 @@ def main():
 
     if a.bars:
         names, vals = [], []
+        is_seg = False
         for r in runs:
             e = read_json(r / "eval_val.json")
             names.append(r.name)
             vals.append(e["map50_95"])
+            if e.get("task") == "segment":
+                is_seg = True
         fig, ax = plt.subplots(figsize=(max(5, 1.1 * len(runs) + 2), 3.8), dpi=150)
         x = range(len(runs))
         ax.bar(list(x), vals, 0.6, color="#2b6cb0")
         for i in x:
             ax.text(i, vals[i] + 0.005, f"{vals[i]:.3f}", ha="center", fontsize=8)
         ax.set_xticks(list(x), names, rotation=20, fontsize=8)
-        ax.set_ylabel("val mAP50-95")
+        ax.set_ylabel("val Mask mAP50-95" if is_seg else "val mAP50-95")
         ax.set_ylim(0, max(vals) * 1.22)
         ax.grid(axis="y", alpha=0.25)
         fig.tight_layout()
@@ -92,8 +100,9 @@ def main():
     fig, axs = plt.subplots(2, 2, figsize=(10, 6.2), dpi=150)
     for j, r in enumerate(runs):
         d = read_csv(r)
+        cols = SEG_COLS if "metrics/mAP50-95(M)" in d else COLS
         ep = d.get("epoch", list(range(1, len(next(iter(d.values()))) + 1)))
-        for ax, (title, col) in zip(axs.flat, COLS.items()):
+        for ax, (title, col) in zip(axs.flat, cols.items()):
             if col in d:
                 ax.plot(ep, d[col], color=PALETTE[j % len(PALETTE)], lw=1.8, label=r.name)
                 ax.set_title(title, fontsize=9)

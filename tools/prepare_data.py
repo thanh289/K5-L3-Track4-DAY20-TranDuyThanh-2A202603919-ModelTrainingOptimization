@@ -37,7 +37,7 @@ def gather_from_yaml(src: Path) -> tuple[dict[str, list[Path]], dict]:
     return out, d.get("names")
 
 
-BUILTIN = ("coco8", "coco128", "construction-ppe", "african-wildlife", "kitti", "signature", "medical-pills")
+BUILTIN = ("coco8", "coco128", "construction-ppe", "crack-seg", "african-wildlife", "kitti", "signature", "medical-pills")
 
 
 def resolve_builtin(name: str) -> Path:

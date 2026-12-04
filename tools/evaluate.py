@@ -19,7 +19,8 @@ from common import RUNS, default_device, env_info, file_digest, load_yaml, read_
 
 
 def metrics_dict(m, threshold: float | None = None) -> dict:
-    b = m.box
+    seg = getattr(m, "seg", None)
+    b = seg if seg is not None else m.box
     # Ultralytics reports a row per class with ground truth, even if recall is zero.
     pc_rows, rc_rows = np.asarray(b.p_curve), np.asarray(b.r_curve)
     conf = np.asarray(getattr(b, "px", []))
@@ -34,11 +35,19 @@ def metrics_dict(m, threshold: float | None = None) -> dict:
     precision = float(np.interp(threshold, conf, pc)) if threshold is not None else float(b.mp)
     recall = float(np.interp(threshold, conf, rc)) if threshold is not None else float(b.mr)
     points = np.unique(np.r_[np.arange(0, len(conf), 10), len(conf) - 1])
-    return {"map50_95": float(b.map), "map50": float(b.map50), "precision": precision, "recall": recall,
-            "n_classes_seen": len(pc_rows),
-            "curves": {"conf": conf[points].round(4).tolist(),
-                       "precision": pc[points].round(4).tolist(), "recall": rc[points].round(4).tolist(),
-                       "f1": f1[points].round(4).tolist()}}
+    out = {"map50_95": float(b.map), "map50": float(b.map50), "precision": precision, "recall": recall,
+           "n_classes_seen": len(pc_rows),
+           "curves": {"conf": conf[points].round(4).tolist(),
+                      "precision": pc[points].round(4).tolist(), "recall": rc[points].round(4).tolist(),
+                      "f1": f1[points].round(4).tolist()}}
+    if seg is not None:
+        out["task"] = "segment"
+        out["mask_map50_95"] = float(seg.map)
+        out["mask_map50"] = float(seg.map50)
+        if getattr(m, "box", None) is not None:
+            out["box_map50_95"] = float(m.box.map)
+            out["box_map50"] = float(m.box.map50)
+    return out
 
 
 def main():
@@ -139,8 +148,12 @@ def main():
     res.update(metrics_dict(metrics, threshold))
     if a.split == "test":
         del res["curves"]
-    print(f"{a.split}: mAP50-95 {res['map50_95']:.3f}  mAP50 {res['map50']:.3f}  "
-          f"P {res['precision']:.3f}  R {res['recall']:.3f}")
+    if res.get("task") == "segment":
+        print(f"{a.split}: Mask mAP50-95 {res['map50_95']:.3f}  Mask mAP50 {res['map50']:.3f}  "
+              f"P {res['precision']:.3f}  R {res['recall']:.3f}  (Box mAP50 {res.get('box_map50', 0.0):.3f})")
+    else:
+        print(f"{a.split}: mAP50-95 {res['map50_95']:.3f}  mAP50 {res['map50']:.3f}  "
+              f"P {res['precision']:.3f}  R {res['recall']:.3f}")
     write_json(res, output)
     if a.preview:
         print(f"Ảnh dự đoán và nhãn trên val: {preview_dir}")
