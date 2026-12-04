@@ -1,0 +1,17 @@
+{
+  "run": "flipud_s0",
+  "imgsz": 640,
+  "threshold": 0.4104,
+  "onnx_eval_device": "0",
+  "gpu_device": "Tesla T4",
+  "pt_size_mb": 6.04,
+  "onnx_size_mb": 11.64,
+  "pt_gpu_ms": 12.51,
+  "onnx_gpu_ms": 10.87,
+  "pt_cpu_ms": 91.92,
+  "onnx_cpu_ms": 78.51,
+  "pt_val_map50_95": 0.2441,
+  "onnx_val_map50_95": 0.2461,
+  "pt_val_recall_at_conf": 0.6827,
+  "onnx_val_recall_at_conf": 0.6747
+}

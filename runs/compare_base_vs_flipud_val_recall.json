@@ -1,0 +1,32 @@
+{
+ "metric": "recall",
+ "split": "val",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "a": [
+  0.6595477728586323,
+  0.6666666666666666,
+  0.6690132281377743
+ ],
+ "b": [
+  0.6827309236947792,
+  0.6666666666666666,
+  0.6827309236947792
+ ],
+ "diff": [
+  0.02318,
+  0.0,
+  0.01372
+ ],
+ "mean": 0.0123,
+ "min_max": [
+  0.0,
+  0.02318
+ ],
+ "ci95": null,
+ "p_signflip": 0.5,
+ "verdict": "not enough evidence either way: the interval crosses 0 (this is NOT 'the same')"
+}

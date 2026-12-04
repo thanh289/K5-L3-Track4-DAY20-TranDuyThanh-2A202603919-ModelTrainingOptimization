@@ -1,0 +1,33 @@
+{
+ "run": "flipud_s0",
+ "weights": "runs/flipud_s0/weights/best.pt",
+ "split": "test",
+ "imgsz": 640,
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "ultralytics": "8.4.226",
+  "device": "Tesla T4",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "git": "42b524b-dirty"
+ },
+ "inputs": {
+  "weights_sha256": "909ebc533db5916c7223a1c00026ddab5ff00d706b873541d44ac12ec16e88c6",
+  "data_split_sha256": "57ced05ae00946390bc0f8d2ef475554c42a69fded603c57a9c5503d8bc9844c",
+  "threshold": 0.4104,
+  "imgsz_override": null,
+  "device": "0",
+  "preview": false
+ },
+ "threshold": 0.4104,
+ "map50_95": 0.23974178950254038,
+ "map50": 0.627140697732345,
+ "precision": 0.743831291218441,
+ "recall": 0.5945945945945946,
+ "n_classes_seen": 1,
+ "task": "segment",
+ "mask_map50_95": 0.23974178950254038,
+ "mask_map50": 0.627140697732345,
+ "box_map50_95": 0.5576610441810304,
+ "box_map50": 0.7272284413333656
+}

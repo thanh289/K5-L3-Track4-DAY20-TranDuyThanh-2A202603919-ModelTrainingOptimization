@@ -1,0 +1,4 @@
+file,type,image,iou,precision,recall,gt_pct,pred_pct
+figures/val_error_01_fn.png,Bỏ sót (Low Recall / FN),3241.rf.973fdcccb319fea610fd27fc61ad44bc.jpg,0.123,0.9577,0.1237,1.16,0.15
+figures/val_error_02_fp.png,Báo nhầm / phình mask (Low Precision / FP),3195.rf.e3ae0cd9816c8c0601044343d91cbc09.jpg,0.2018,0.2018,0.9986,0.41,2.0
+figures/val_error_03_low_iou.png,Lệch biên / Low IoU,3894.rf.d8e427badfc9f1e09a14759d6c4dd1f3.jpg,0.2627,0.2634,0.9892,1.61,6.05
